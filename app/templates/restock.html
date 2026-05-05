@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-md mx-auto">
+
+<h1 class="text-xl font-bold mb-6">
+Restock Medicine
+</h1>
+
+<div class="bg-white border rounded-xl p-6">
+
+<p class="mb-4 font-semibold">
+{{ medicine.name }}
+</p>
+
+<p class="text-sm text-gray-500 mb-4">
+Current Stock: {{ medicine.stock }}
+</p>
+
+<form method="POST" class="space-y-4">
+
+<input type="number"
+name="quantity"
+placeholder="Add quantity"
+class="w-full border rounded-lg px-3 py-2"
+required>
+
+<button
+class="bg-teal-600 text-white px-4 py-2 rounded-lg w-full">
+Update Stock
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

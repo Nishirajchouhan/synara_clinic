@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto space-y-6 mt-4">
+
+    <!-- Header -->
+    <div class="mb-4 pb-4 border-b border-gray-100">
+        <h1 class="text-2xl font-light text-gray-800 tracking-tight">Add New Patient</h1>
+        <p class="text-gray-500 text-sm mt-1">Register a new patient into the system</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white border border-gray-100 shadow-sm rounded-xl p-6 md:p-8">
+
+        <form method="POST" class="space-y-6">
+            {{ form.hidden_tag() }}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Name -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    {% set name_cls = "w-full px-4 py-2 bg-gray-50/50 border border-red-500 rounded-lg outline-none focus:bg-white focus:ring-1 focus:ring-red-500 transition-all" if form.name.errors else "w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all" %}
+                    {{ form.name(class=name_cls) }}
+                    {% if form.name.errors %}<p class="text-xs text-red-500 mt-1.5">{{ form.name.errors[0] }}</p>{% endif %}
+                </div>
+
+                <!-- Age -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                    {% set age_cls = "w-full px-4 py-2 bg-gray-50/50 border border-red-500 rounded-lg outline-none focus:bg-white focus:ring-1 focus:ring-red-500 transition-all" if form.age.errors else "w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all" %}
+                    {{ form.age(class=age_cls) }}
+                    {% if form.age.errors %}<p class="text-xs text-red-500 mt-1.5">{{ form.age.errors[0] }}</p>{% endif %}
+                </div>
+
+                <!-- Gender -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                    {{ form.gender(class="w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all") }}
+                </div>
+
+                <!-- Mobile -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                    {% set mobile_cls = "w-full px-4 py-2 bg-gray-50/50 border border-red-500 rounded-lg outline-none focus:bg-white focus:ring-1 focus:ring-red-500 transition-all" if form.mobile.errors else "w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all" %}
+                    {{ form.mobile(class=mobile_cls) }}
+                    {% if form.mobile.errors %}<p class="text-xs text-red-500 mt-1.5">{{ form.mobile.errors[0] }}</p>{% endif %}
+                </div>
+
+                <!-- Address -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Home Address</label>
+                    {{ form.address(class="w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all") }}
+                </div>
+
+                <!-- Concern -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Primary Concern</label>
+                    {{ form.concern(class="w-full px-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all") }}
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="flex justify-end gap-3 pt-6 border-t border-gray-100 mt-8">
+                <a href="{{ url_for('main.patients') }}" class="px-5 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">Cancel</a>
+                <button type="submit" class="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 transition-colors shadow-sm text-sm font-medium">Save Patient</button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

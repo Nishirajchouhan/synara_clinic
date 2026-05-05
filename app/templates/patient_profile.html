@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="space-y-6">
+
+<!-- ================= HEADER ================= -->
+<div class="bg-white border rounded-xl shadow-sm p-6">
+
+<div class="flex flex-col sm:flex-row justify-between items-start">
+
+<div>
+<h1 class="text-2xl font-bold">
+{{ patient.name }}
+</h1>
+
+<p class="text-gray-500 text-sm mt-1">
+Patient ID : {{ patient.patient_id }}
+</p>
+</div>
+
+<div class="flex flex-wrap gap-3 mt-4 sm:mt-0">
+
+<a href="{{ url_for('main.start_visit', patient_id=patient.id) }}"
+class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700">
+Start Visit
+</a>
+
+<a href="{{ url_for('main.book_appointment', patient_id=patient.id) }}"
+class="bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-900 transition-colors">
+Book Appointment
+</a>
+
+<a href="{{ url_for('main.delete_patient', id=patient.id) }}"
+onclick="return confirm('WARNING: Are you sure you want to delete this patient? This action will hide them from the system forever.')"
+class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+Delete
+</a>
+
+</div>
+
+</div>
+
+
+<!-- Patient Info -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-6 text-sm">
+
+<div>
+<p class="text-gray-500">Age</p>
+<p class="font-semibold">{{ patient.age }}</p>
+</div>
+
+<div>
+<p class="text-gray-500">Gender</p>
+<p class="font-semibold">{{ patient.gender }}</p>
+</div>
+
+<div>
+<p class="text-gray-500">Mobile</p>
+<p class="font-semibold">{{ patient.mobile }}</p>
+</div>
+
+<div>
+<p class="text-gray-500">Concern</p>
+<p class="font-semibold">{{ patient.concern }}</p>
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- ================= STATS ================= -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+
+<div class="bg-white border rounded-xl p-4">
+<p class="text-gray-500 text-sm">Total Visits</p>
+<h2 class="text-2xl font-bold mt-1">
+{{ visits|length }}
+</h2>
+</div>
+
+<div class="bg-white border rounded-xl p-4">
+<p class="text-gray-500 text-sm">Total Revenue</p>
+<h2 class="text-2xl font-bold mt-1 text-teal-600">
+₹ {{ total_revenue }}
+</h2>
+</div>
+
+<div class="bg-white border rounded-xl p-4">
+<p class="text-gray-500 text-sm">Last Visit</p>
+<h2 class="text-lg font-semibold mt-1">
+{% if visits %}
+{{ visits[0].created_at.strftime('%d %b %Y') }}
+{% else %}
+No visits
+{% endif %}
+</h2>
+</div>
+
+</div>
+
+
+
+<!-- ================= VISIT HISTORY ================= -->
+<div class="bg-white border rounded-xl shadow-sm p-6">
+
+<h2 class="text-lg font-semibold mb-4">
+Visit History
+</h2>
+
+{% if visits %}
+
+<div class="space-y-4">
+
+{% for visit in visits %}
+
+<div class="border rounded-lg p-4">
+
+<div class="flex justify-between mb-3">
+
+<div class="font-semibold">
+Visit #{{ visit.id }}
+</div>
+
+<div class="text-sm text-gray-500">
+{{ visit.created_at.strftime('%d %b %Y %I:%M %p') }}
+</div>
+
+</div>
+
+
+{% if visit.bill %}
+
+<div class="overflow-x-auto mt-4">
+<table class="w-full text-sm min-w-[300px]">
+
+<thead class="bg-gray-50">
+<tr>
+<th class="p-2 text-left">Item</th>
+<th class="p-2 text-center">Qty</th>
+<th class="p-2 text-center">Price</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for item in visit.bill.items %}
+<tr class="border-t">
+<td class="p-2">{{ item.item_name }}</td>
+<td class="p-2 text-center">{{ item.quantity }}</td>
+<td class="p-2 text-center">₹ {{ item.price }}</td>
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+</div>
+
+<div class="flex justify-between mt-4 items-center border-t pt-4">
+
+<div>
+    <div class="font-semibold text-lg">Total : ₹ {{ visit.bill.total_amount }}</div>
+    {% if visit.bill.payment_mode %}
+    <div class="text-xs text-gray-500 uppercase tracking-wide font-medium mt-1 inline-flex items-center gap-1 bg-gray-50 px-2 py-1 rounded">
+        <i data-lucide="check-circle-2" class="w-3 h-3 text-teal-600"></i> Paid via {{ visit.bill.payment_mode }}
+    </div>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('main.bill_receipt', bill_id=visit.bill.id) }}"
+class="text-teal-600 hover:underline text-sm">
+View Invoice
+</a>
+
+</div>
+
+{% else %}
+
+<div class="flex justify-end">
+
+<a href="{{ url_for('main.visit_billing', visit_id=visit.id) }}"
+class="bg-teal-600 text-white px-3 py-1 rounded text-sm">
+Generate Bill
+</a>
+
+</div>
+
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<p class="text-gray-500">
+No visits yet
+</p>
+
+{% endif %}
+
+</div>
+
+</div>
+
+{% endblock %}

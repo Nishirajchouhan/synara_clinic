@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-2xl mx-auto">
+
+<!-- Header -->
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">
+        Add New User
+    </h1>
+    <p class="text-gray-500 text-sm">
+        Create doctor or staff account
+    </p>
+</div>
+
+<!-- Card -->
+<div class="bg-white shadow-sm border rounded-xl p-6">
+
+<form method="POST" class="space-y-5">
+
+{{ form.hidden_tag() }}
+
+<!-- Name -->
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">
+Full Name
+</label>
+{{ form.name(
+class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none"
+) }}
+</div>
+
+<!-- Email -->
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">
+Email Address
+</label>
+{{ form.email(
+class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500"
+) }}
+</div>
+
+<!-- Password -->
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">
+Password
+</label>
+{{ form.password(
+class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500"
+) }}
+</div>
+
+<!-- Role -->
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">
+Role
+</label>
+{{ form.role(
+class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500"
+) }}
+</div>
+
+<!-- Buttons -->
+<div class="flex justify-end gap-3 pt-4">
+
+<a href="{{ url_for('main.home') }}"
+class="px-5 py-2 border rounded-lg hover:bg-gray-100">
+Cancel
+</a>
+
+<button type="submit"
+class="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700">
+Create User
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

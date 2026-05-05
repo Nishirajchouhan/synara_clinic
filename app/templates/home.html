@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- ================= HEADER & CONTROLS ================= -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-gray-100">
+        <div>
+            <h1 class="text-3xl font-light text-gray-800 tracking-tight">Dashboard</h1>
+            <p class="text-gray-500 text-sm mt-1">Overview of your clinic's performance and schedule</p>
+        </div>
+
+        <form method="GET" action="{{ url_for('main.home') }}" class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg p-1 shadow-sm">
+                <select name="time_filter" onchange="this.form.submit()" 
+                    class="bg-transparent text-sm text-gray-700 font-medium outline-none py-1.5 px-3 cursor-pointer hover:bg-gray-50 rounded-md transition-colors">
+                    <option value="today" {% if time_filter == 'today' %}selected{% endif %}>Today</option>
+                    <option value="this_week" {% if time_filter == 'this_week' %}selected{% endif %}>This Week</option>
+                    <option value="this_month" {% if time_filter == 'this_month' %}selected{% endif %}>This Month</option>
+                    <option value="this_year" {% if time_filter == 'this_year' %}selected{% endif %}>This Year</option>
+                    <option value="all_time" {% if time_filter == 'all_time' %}selected{% endif %}>All Time</option>
+                    {% if time_filter == 'custom' %}
+                    <option value="custom" selected>Custom Date</option>
+                    {% endif %}
+                </select>
+                <div class="w-px h-5 bg-gray-200 hidden sm:block"></div>
+                <input type="date" name="specific_date" value="{{ specific_date }}" onchange="this.form.submit()"
+                    class="bg-transparent text-sm text-gray-600 outline-none py-1 px-2 cursor-pointer hidden sm:block dropdown-date-input">
+            </div>
+            {% if specific_date %}
+            <a href="{{ url_for('main.home') }}" class="text-xs text-gray-400 hover:text-gray-600 underline">Clear Date</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- ================= STATISTIC CARDS ================= -->
+    
+    <!-- ================= ALERT BANNERS ================= -->
+    {% set low_stock_count = low_stock_medicines|length %}
+    {% set today_appointments = upcoming_appointments|length %}
+    
+    {% if low_stock_count > 0 or today_appointments > 0 %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in hover-float mb-4">
+        
+        {% if today_appointments > 0 %}
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3 text-blue-800">
+                <i data-lucide="calendar" class="w-5 h-5 text-blue-500"></i>
+                <p class="text-sm">You have <b>{{ today_appointments }}</b> upcoming appointments today.</p>
+            </div>
+            <a href="{{ url_for('main.appointments') }}" class="text-blue-600 hover:text-blue-800 text-[13px] font-semibold uppercase tracking-wide px-3 py-1.5 bg-blue-100/50 rounded-lg hover:bg-blue-200 transition-colors">View</a>
+        </div>
+        {% endif %}
+
+        {% if low_stock_count > 0 %}
+        <div class="bg-red-50 border border-red-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3 text-red-800">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500"></i>
+                <p class="text-sm"><b>{{ low_stock_count }}</b> medicines are critically low on stock!</p>
+            </div>
+            <a href="{{ url_for('main.inventory') }}" class="text-red-600 hover:text-red-800 text-[13px] font-semibold uppercase tracking-wide px-3 py-1.5 bg-red-100/50 rounded-lg hover:bg-red-200 transition-colors">Restock</a>
+        </div>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Revenue -->
+        <div class="bg-white border text-center border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group animate-fade-in hover-float" style="animation-delay: 0.1s;">
+            <div class="absolute inset-0 bg-teal-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <p class="text-gray-500 text-sm font-medium relative z-10">Period Revenue</p>
+            <h2 class="text-4xl font-light mt-3 text-teal-600 tracking-tight relative z-10">
+                ₹{{ "%.2f"|format(filtered_revenue) }}
+            </h2>
+        </div>
+
+        <!-- Appointments -->
+        <div class="bg-white border text-center border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group animate-fade-in hover-float" style="animation-delay: 0.2s;">
+            <div class="absolute inset-0 bg-blue-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <p class="text-gray-500 text-sm font-medium relative z-10">Period Appointments</p>
+            <h2 class="text-4xl font-light mt-3 text-blue-600 tracking-tight relative z-10">
+                {{ filtered_appointments_count }}
+            </h2>
+        </div>
+
+        <!-- Bills -->
+        <div class="bg-white border text-center border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group animate-fade-in hover-float" style="animation-delay: 0.3s;">
+            <div class="absolute inset-0 bg-indigo-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <p class="text-gray-500 text-sm font-medium relative z-10">Period Invoices</p>
+            <h2 class="text-4xl font-light mt-3 text-indigo-600 tracking-tight relative z-10">
+                {{ filtered_bills_count }}
+            </h2>
+        </div>
+
+        <!-- Global Patients -->
+        <div class="bg-white border text-center border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group animate-fade-in hover-float" style="animation-delay: 0.4s;">
+            <div class="absolute inset-0 bg-purple-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <p class="text-gray-500 text-sm font-medium relative z-10">Total Active Patients</p>
+            <h2 class="text-4xl font-light mt-3 text-purple-600 tracking-tight relative z-10">
+                {{ total_patients }}
+            </h2>
+        </div>
+
+    </div>
+
+    <!-- ================= ACTION WIDGETS ================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-4">
+
+        <!-- Upcoming Schedule -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col animate-fade-in hover-float" style="animation-delay: 0.5s;">
+            <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-medium text-gray-800">Upcoming Schedule</h3>
+                    <p class="text-xs text-gray-500 mt-1">Next 5 scheduled visits</p>
+                </div>
+                <a href="{{ url_for('main.appointments') }}" class="text-sm text-teal-600 hover:text-teal-800 font-medium">View All &rarr;</a>
+            </div>
+            
+            <div class="flex-1 p-2">
+                {% if upcoming_appointments %}
+                    <ul class="divide-y divide-gray-50">
+                    {% for appt in upcoming_appointments %}
+                        <li class="p-4 hover:bg-gray-50/50 rounded-xl transition-colors flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-800">{{ appt.patient.name }}</p>
+                                <p class="text-xs text-gray-400 mt-0.5">Dr. {{ appt.doctor.name }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-teal-600">{{ appt.appointment_time.strftime('%I:%M %p') }}</p>
+                                <p class="text-xs text-gray-500">{{ appt.appointment_date.strftime('%b %d') }}</p>
+                            </div>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="flex flex-col items-center justify-center p-10 h-full text-gray-400">
+                        <svg class="w-8 h-8 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <p class="text-sm">No upcoming appointments</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Patients -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col animate-fade-in hover-float" style="animation-delay: 0.6s;">
+            <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-medium text-gray-800">Recently Registered</h3>
+                    <p class="text-xs text-gray-500 mt-1">Jump to quick actions</p>
+                </div>
+                <div class="flex gap-4">
+                    <a href="{{ url_for('main.add_patient') }}" class="text-sm text-teal-600 hover:text-teal-800 font-medium">+ Add</a>
+                    <a href="{{ url_for('main.patients') }}" class="text-sm text-teal-600 hover:text-teal-800 font-medium">Directory &rarr;</a>
+                </div>
+            </div>
+            
+            <div class="flex-1 p-2">
+                {% if recent_patients %}
+                    <ul class="divide-y divide-gray-50">
+                    {% for p in recent_patients %}
+                        <li class="p-4 hover:bg-gray-50/50 rounded-xl transition-colors flex items-center justify-between">
+                            <div>
+                                <a href="{{ url_for('main.patient_profile', id=p.id) }}" class="font-medium text-gray-800 hover:text-teal-600 transition-colors">{{ p.name }} <span class="text-gray-400 font-normal text-xs ml-1">#{{ p.patient_id }}</span></a>
+                                <p class="text-xs text-gray-400 mt-0.5">{{ p.mobile }}</p>
+                            </div>
+                            <a href="{{ url_for('main.start_visit', patient_id=p.id) }}" class="px-3 py-1.5 bg-teal-50 text-teal-700 hover:bg-teal-600 hover:text-white rounded-lg text-[13px] font-medium transition-colors">
+                                Start Visit
+                            </a>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="flex flex-col items-center justify-center p-10 h-full text-gray-400">
+                        <svg class="w-8 h-8 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <p class="text-sm">No patients added yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

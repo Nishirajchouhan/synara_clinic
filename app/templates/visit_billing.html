@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto space-y-6 mt-4">
+
+    <!-- HEADER -->
+    <div class="mb-4 pb-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-light text-gray-800 tracking-tight">Visit Billing</h1>
+            <p class="text-gray-500 text-sm mt-1">Dispense medicines and generate invoice</p>
+        </div>
+        <div class="text-right">
+            <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Patient</p>
+            <p class="font-medium text-gray-800">{{ visit.patient.name }} <span class="text-gray-400 font-normal">#{{ visit.id }}</span></p>
+        </div>
+    </div>
+
+
+    <div class="bg-white border border-gray-100 shadow-sm rounded-xl p-6 md:p-8">
+
+        <form method="POST" class="space-y-8">
+
+            <!-- Consultation -->
+            <div class="flex items-center gap-4 bg-teal-50/50 p-4 border border-teal-100 rounded-lg text-sm text-teal-800">
+                <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold tracking-tight text-[15px]">Consultation Fee</h3>
+                    <p class="text-teal-600 mt-1 opacity-80">Automatically added during generation: <b>₹300</b></p>
+                </div>
+            </div>
+
+            <!-- ================= MEDICINES ================= -->
+            <div>
+
+                <label class="block text-lg font-medium text-gray-800 mb-4 pb-2 border-b border-gray-50">
+                    Prescribe Medicines
+                </label>
+
+                <div id="medicine-container" class="space-y-3">
+
+                    <div class="flex flex-col sm:flex-row gap-3 medicine-row">
+                        <select name="medicine_id" class="flex-1 bg-gray-50/50 border border-gray-200 rounded-lg px-4 py-2 outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all text-sm">
+                            <option value="">Select Medicine</option>
+                            {% for med in medicines %}
+                            <option value="{{ med.id }}">
+                                {{ med.name }} — ₹{{ med.price }} (Stock: {{ med.stock }})
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="flex gap-3 sm:w-48">
+                            <input type="number" name="quantity" placeholder="Qty" min="1" class="w-full bg-gray-50/50 border border-gray-200 rounded-lg px-4 py-2 outline-none focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all text-sm">
+                            <button type="button" onclick="removeRow(this)" class="shrink-0 text-red-400 hover:text-red-600 transition-colors bg-red-50 hover:bg-red-100 rounded-lg px-3 py-2 text-xl leading-none">
+                                &times;
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button type="button" onclick="addRow()" class="inline-flex items-center gap-2 text-teal-600 text-sm font-medium hover:text-teal-700 transition bg-teal-50 px-4 py-2 rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Add Another Medicine
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="flex justify-end pt-6 border-t border-gray-100 mt-8 gap-3">
+                <input type="hidden" name="payment_mode" id="payment_mode_input" value="cash">
+                <a href="{{ url_for('main.patient_profile', id=visit.patient.id) }}" class="px-5 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">Cancel</a>
+                <button type="button" onclick="openPaymentModal()" class="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 transition-colors shadow-sm text-sm font-medium">
+                    Generate Invoice
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="fixed inset-0 bg-gray-900/60 z-50 hidden flex items-center justify-center backdrop-blur-sm px-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-fade-in">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Select Payment Method</h3>
+                <button type="button" onclick="closePaymentModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div id="paymentSelection" class="space-y-4">
+                <button type="button" onclick="submitCash()" class="w-full flex items-center justify-center gap-3 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 py-3 rounded-xl font-medium transition-colors">
+                    <i data-lucide="banknote" class="w-5 h-5"></i> Cash
+                </button>
+                <button type="button" onclick="showUPIMode()" class="w-full flex items-center justify-center gap-3 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 py-3 rounded-xl font-medium transition-colors">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i> UPI
+                </button>
+            </div>
+            
+            <div id="upiQRContainer" class="hidden flex flex-col items-center">
+                <p class="text-sm text-gray-500 mb-4 text-center">Scan the QR code below to pay</p>
+                <div class="w-48 h-48 bg-gray-100 border border-gray-200 rounded-lg flex items-center justify-center mb-6 overflow-hidden">
+                    <img src="{{ url_for('static', filename='uploads/qr.png') }}" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=clinic@upi&pn=Synara%20Clinic'; this.onerror=null;" alt="UPI QR" class="w-full h-full object-cover">
+                </div>
+                <div class="flex gap-3 w-full">
+                    <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">Cancel</button>
+                    <button type="button" onclick="submitUPI()" class="flex-1 bg-teal-600 text-white py-2.5 rounded-lg hover:bg-teal-700 transition-colors shadow-sm text-sm font-medium">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openPaymentModal() {
+    document.getElementById("paymentModal").classList.remove("hidden");
+    document.getElementById("paymentSelection").classList.remove("hidden");
+    document.getElementById("upiQRContainer").classList.add("hidden");
+}
+
+function closePaymentModal() {
+    document.getElementById("paymentModal").classList.add("hidden");
+}
+
+function submitCash() {
+    document.getElementById("payment_mode_input").value = "cash";
+    document.querySelector("form").submit();
+}
+
+function showUPIMode() {
+    document.getElementById("paymentSelection").classList.add("hidden");
+    document.getElementById("upiQRContainer").classList.remove("hidden");
+}
+
+function submitUPI() {
+    document.getElementById("payment_mode_input").value = "upi";
+    document.querySelector("form").submit();
+}
+
+function addRow(){
+    const container = document.getElementById("medicine-container");
+    const row = document.querySelector(".medicine-row");
+    const newRow = row.cloneNode(true);
+    newRow.querySelector("select").value = "";
+    newRow.querySelector("input").value = "";
+    container.appendChild(newRow);
+}
+
+function removeRow(btn){
+    const container = document.getElementById("medicine-container");
+    if(container.children.length > 1){
+        btn.closest('.medicine-row').remove();
+    }
+}
+</script>
+
+{% endblock %}

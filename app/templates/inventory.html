@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!--Header -->
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+        <h1 class="text-2xl font-light text-gray-800 tracking-tight">Inventory</h1>
+        <a href="{{ url_for('main.add_medicine') }}" class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 text-sm font-medium transition-colors">
+            + Add Medicine
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-float transition-all duration-300">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-600">
+                <thead class="hidden md:table-header-group bg-gray-50/50 text-gray-400 font-medium uppercase tracking-wider text-[11px] border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 min-w-[200px]">Medicine</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Price</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Stock</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% if medicines %}
+                        {% for med in medicines %}
+                        <tr class="flex flex-col md:table-row border-b md:border-b-0 border-gray-100 p-4 md:p-0 hover:bg-gray-50/50 transition-colors duration-200">
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell font-medium text-gray-800 py-1 break-words">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Medicine</span>
+                                <span>{{ med.name }}</span>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell text-gray-500 py-1">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Price</span>
+                                <span>₹ {{ med.price }}</span>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell py-1">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Stock</span>
+                                <div>
+                                {% if med.stock == 0 %}
+                                    <span class="px-2.5 py-1 bg-red-50 text-red-600 rounded-md text-[11px] font-medium tracking-wide">Out of stock</span>
+                                {% elif med.stock <= 5 %}
+                                    <span class="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-md text-[11px] font-medium tracking-wide">Low ({{ med.stock }})</span>
+                                {% else %}
+                                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 rounded-md text-[11px] font-medium tracking-wide">{{ med.stock }}</span>
+                                {% endif %}
+                                </div>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex md:table-cell justify-between mt-2 md:mt-0 pt-3 md:pt-4 border-t md:border-0 border-gray-50">
+                                <span class="md:hidden text-xs uppercase text-gray-400 self-center">Actions</span>
+                                <div class="space-x-3 md:space-x-4">
+                                    <a href="{{ url_for('main.edit_medicine', id=med.id) }}" class="text-blue-500 hover:text-blue-700 transition-colors font-medium text-[13px]">Edit</a>
+                                    <a href="{{ url_for('main.restock_medicine', id=med.id) }}" class="text-teal-500 hover:text-teal-700 transition-colors font-medium text-[13px]">Restock</a>
+                                    <a href="{{ url_for('main.delete_medicine', id=med.id) }}" onclick="return confirm('Delete this medicine?')" class="text-red-400 hover:text-red-600 transition-colors font-medium text-[13px]">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-16 text-center text-gray-400 bg-white">
+                                <div class="flex flex-col items-center justify-center space-y-3">
+                                    <svg class="w-12 h-12 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                    <p class="text-sm font-medium text-gray-500">No medicines found</p>
+                                    <p class="text-xs text-gray-400">Click the "+ Add Medicine" button to start.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

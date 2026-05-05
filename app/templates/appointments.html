@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- ================= HEADER ================= -->
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+        <h1 class="text-2xl font-light text-gray-800 tracking-tight">Appointments</h1>
+    </div>
+
+    <!-- ================= MINIMAL LIST ================= -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-float transition-all duration-300">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-600 min-w-[700px]">
+            <thead class="bg-gray-50/50 text-gray-400 font-medium uppercase tracking-wider text-[11px] border-b border-gray-100">
+                <tr>
+                    <th class="px-6 py-4">Date & Time</th>
+                    <th class="px-6 py-4">Patient</th>
+                    <th class="px-6 py-4">Doctor</th>
+                    <th class="px-6 py-4">Status</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% if appointments %}
+                    {% for appt in appointments %}
+                    <tr class="hover:bg-gray-50/50 transition-colors duration-200">
+                        
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="font-medium text-gray-800">{{ appt.appointment_date.strftime('%b %d, %Y') if appt.appointment_date else 'N/A' }}</div>
+                            <div class="text-xs text-gray-400 mt-0.5">{{ appt.appointment_time.strftime('%I:%M %p') if appt.appointment_time else 'N/A' }}</div>
+                        </td>
+                        
+                        <td class="px-6 py-4 font-medium text-gray-800">
+                            {{ appt.patient.name }}
+                        </td>
+                        
+                        <td class="px-6 py-4 text-gray-500">
+                            {{ appt.doctor.name }}
+                        </td>
+                        
+                        <td class="px-6 py-4">
+                            {% if appt.status == "scheduled" %}
+                                <span class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-md text-xs font-medium tracking-wide">Scheduled</span>
+                            {% elif appt.status == "completed" %}
+                                <span class="px-2.5 py-1 bg-green-50 text-green-600 rounded-md text-xs font-medium tracking-wide">Confirmed</span>
+                            {% elif appt.status == "cancelled" %}
+                                <span class="px-2.5 py-1 bg-red-50 text-red-600 rounded-md text-xs font-medium tracking-wide">Cancelled</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 bg-gray-50 text-gray-600 rounded-md text-xs font-medium tracking-wide">Missed</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td class="px-6 py-4 text-right space-x-3">
+                            {% if appt.status == "scheduled" %}
+                                <button type="button" onclick="openRescheduleModal({{ appt.id }}, '{{ appt.appointment_date }}', '{{ appt.appointment_time }}')" class="text-blue-500 hover:text-blue-700 transition-colors font-medium text-[13px]">Reschedule</button>
+
+                                <a href="{{ url_for('main.appointment_status', id=appt.id, status='completed') }}" class="text-green-500 hover:text-green-700 transition-colors font-medium text-[13px]">Confirmed</a>
+
+                                <a href="{{ url_for('main.appointment_status', id=appt.id, status='cancelled') }}" class="text-red-400 hover:text-red-600 transition-colors font-medium text-[13px]">Cancel</a>
+                            {% else %}
+                                <span class="text-gray-300">—</span>
+                            {% endif %}
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-16 text-center text-gray-400 bg-white">
+                            <div class="flex flex-col items-center justify-center space-y-3">
+                                <svg class="w-12 h-12 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <p class="text-sm font-medium text-gray-500">No appointments found</p>
+                                <p class="text-xs text-gray-400">All caught up! No scheduled appointments.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= RESCHEDULE MODAL ================= -->
+<div id="rescheduleModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center backdrop-blur-sm z-50">
+    <div class="bg-white rounded-xl shadow-lg p-6 max-w-md w-full mx-4 relative transform transition-all">
+        <h2 class="text-xl font-semibold mb-4 text-gray-800 tracking-tight">Reschedule Appointment</h2>
+        <p class="text-sm text-gray-500 mb-6">Choose a new date and time for this appointment.</p>
+        
+        <form id="rescheduleForm" method="POST" action="">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">New Date</label>
+                    <input type="date" name="appointment_date" id="newDate" class="w-full border-gray-200 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg px-3 py-2 border transition-all" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">New Time</label>
+                    <input type="time" name="appointment_time" id="newTime" class="w-full border-gray-200 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg px-3 py-2 border transition-all" required>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-end space-x-3">
+                <button type="button" onclick="closeRescheduleModal()" class="px-5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-sm">Confirm Change</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openRescheduleModal(id, currentDate, currentTime) {
+    const modal = document.getElementById('rescheduleModal');
+    const form = document.getElementById('rescheduleForm');
+    
+    // Set form action dynamically
+    form.action = `/appointment/${id}/reschedule`;
+    
+    // Attempt to pre-fill inputs
+    document.getElementById('newDate').value = currentDate || '';
+    if (currentTime && currentTime.length >= 5) {
+        document.getElementById('newTime').value = currentTime.substring(0, 5);
+    }
+    
+    modal.classList.remove('hidden');
+}
+
+function closeRescheduleModal() {
+    document.getElementById('rescheduleModal').classList.add('hidden');
+}
+</script>
+
+{% endblock %}

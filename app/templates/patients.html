@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-gray-100 gap-4">
+        <h1 class="text-2xl font-light text-gray-800 tracking-tight">Patients</h1>
+        
+        <form method="GET" class="flex gap-2 w-full sm:w-auto">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search patient..." class="w-full sm:w-64 border border-gray-200 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 rounded-lg px-3 py-2 text-sm transition-all hidden sm:block">
+            <button class="bg-gray-100 text-gray-600 px-3 py-2 border rounded-lg hover:bg-gray-200 text-sm hidden sm:block">Search</button>
+            {% if search %}
+            <a href="{{ url_for('main.patients') }}" class="bg-gray-100 text-gray-500 px-3 py-2 rounded-lg text-sm border hover:bg-gray-200 hidden sm:flex items-center">Clear</a>
+            {% endif %}
+            
+            <a href="{{ url_for('main.add_patient') }}" class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 text-sm font-medium w-full sm:w-auto text-center transition-colors">+ Add Patient</a>
+        </form>
+    </div>
+
+    <!-- Mobile Search -->
+    <form method="GET" class="flex gap-2 sm:hidden pb-4 mb-2">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search patient..." class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500">
+        <button class="bg-gray-100 text-gray-600 px-3 py-2 border rounded-lg text-sm transition-colors">Search</button>
+        {% if search %}
+            <a href="{{ url_for('main.patients') }}" class="bg-gray-100 px-3 py-2 border rounded-lg text-sm flex items-center">✕</a>
+        {% endif %}
+    </form>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-float transition-all duration-300">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-600">
+                <thead class="hidden md:table-header-group bg-gray-50/50 text-gray-400 font-medium uppercase tracking-wider text-[11px] border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 whitespace-nowrap">Patient ID</th>
+                        <th class="px-6 py-4 min-w-[200px]">Name</th>
+                        <th class="px-6 py-4">Mobile</th>
+                        <th class="px-6 py-4">Concern</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% if patients %}
+                        {% for patient in patients %}
+                        <tr class="flex flex-col md:table-row border-b md:border-b-0 border-gray-100 p-4 md:p-0 hover:bg-gray-50/50 transition-colors duration-200">
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell text-gray-600 font-medium py-1">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Patient ID</span>
+                                <span>{{ patient.patient_id }}</span>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell font-medium text-gray-800 py-1">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Name</span>
+                                <a href="{{ url_for('main.patient_profile', id=patient.id) }}" class="text-teal-600 hover:text-teal-800 transition-colors">{{ patient.name }}</a>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell text-gray-500 py-1">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Mobile</span>
+                                <span>{{ patient.mobile }}</span>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell text-gray-500 py-1">
+                                <span class="md:hidden text-xs uppercase text-gray-400">Concern</span>
+                                <span>{{ patient.concern }}</span>
+                            </td>
+                            <td class="md:px-6 md:py-4 flex justify-between md:table-cell md:text-right mt-2 md:mt-0 pt-3 md:pt-4 border-t md:border-0 border-gray-50">
+                                <span class="md:hidden text-xs uppercase text-gray-400 self-center">Actions</span>
+                                <a href="{{ url_for('main.patient_profile', id=patient.id) }}" class="text-teal-500 bg-teal-50 md:bg-transparent px-3 py-1.5 md:px-0 md:py-0 rounded hover:text-teal-700 transition-colors font-medium text-[13px]">View Profile</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-16 text-center text-gray-400 bg-white">
+                                <div class="flex flex-col items-center justify-center space-y-3">
+                                    <svg class="w-12 h-12 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                    <p class="text-sm font-medium text-gray-500">No patients found</p>
+                                    <p class="text-xs text-gray-400">Try adjusting your search or add a new patient.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
